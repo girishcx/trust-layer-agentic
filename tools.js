@@ -1,3 +1,4 @@
+// Requirements 3 and 4 (see core.js): at least 3 custom tools, each with a clear name, a described schema and a helpful error message.
 // Three tools the LLM cannot do alone. Each returns a JSON string: {result...} or {error: "helpful message"}.
 const dns = require("dns").promises;
 

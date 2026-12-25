@@ -1,6 +1,15 @@
 // The agent loop (ported from code5.py): LLM decides -> tool runs -> result feeds back -> LLM decides again.
 // Each LLM call is `claude -p` with the full history, so it uses your Claude Code login (no API key).
 // The final answer must match SCAN_SCHEMA; if it does not, the errors are fed back and the loop continues.
+//
+// Assignment requirements (Chrome Agentic AI Plugin) and where they are met:
+//  1. Call the LLM multiple times in a loop; each query carries all past interaction
+//     (query, LLM response, tool call, tool result, query, ...)  -> runScan(): `messages` is rebuilt into `prompt` every iteration.
+//  2. Show the agent's reasoning chain: every tool call and result, not only the final answer
+//     -> runScan(): step() emits "think / call / result" lines; bridge.js streams them to the panel in content.js.
+//  3. At least 3 custom tool functions that fit the use case -> tools.js: calculate, fetch_url, check_domain.
+//  4. Each tool has a clear name, a described schema and a helpful error message -> tools.js: SCHEMAS + runTool().
+//  5. Keep things very simple -> one loop, one file of tools, no dependencies.
 const { spawn } = require("child_process");
 const { SCAN_SCHEMA, validate } = require("./schema");
 const { SCHEMAS, runTool } = require("./tools");
