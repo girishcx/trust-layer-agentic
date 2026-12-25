@@ -22,6 +22,35 @@ Every tool returns JSON; failures return `{"error": "..."}` with a message the L
 | Clear name, described schema, helpful error message per tool | `tools.js` `SCHEMAS` and `runTool` |
 | Keep it very simple | One loop, one tools file, no dependencies |
 
+## What happens when you click Scan
+1. `content.js` extracts the page text and any product (name, price) and sends it to `background.js`.
+2. `background.js` builds the prompt (`prompts.js`) and POSTs it to the local bridge (`bridge.js`, port 8787).
+3. `core.js` runs the agent loop. Each iteration sends the whole history to `claude -p` and the model replies with one JSON object:
+   - a tool call, `{"thought", "tool_name", "tool_arguments"}`: `tools.js` runs it and the result is appended to the history, or
+   - a final `{"answer": {...}}`: it is checked against `SCAN_SCHEMA`. If invalid, the errors are appended and the loop continues.
+4. Every think / call / result line streams back through the bridge into the panel, so you watch the reasoning live.
+5. The valid answer is rendered: trust score, highlighted claims (green verified, red contradicted, yellow unsourced), mismatch warning, and the deal verdict with offers.
+
+The loop stops after 12 iterations. On the last two, the agent is told to answer with what it has and to say what it could not verify.
+
+### Example log (real run, Sony WH-1000XM5 product page)
+```
+[1] think: Start by checking the domain trust signals of the page's URL.
+    call: check_domain({"url":"https://electronics.sony.com/audio/headphones/headband/p/wh1000xm5-b"})
+    result: {"host":"electronics.sony.com","resolves":true,"flags":[],"verdict":"no red flags"}
+[2] think: Compute the claimed discount from the listed prices ($399.99 original, $198.00 sale).
+    call: calculate({"expression":"(399.99-198.00)/399.99*100"})
+    result: {"result":50.49876246906173}
+[3] think: Best Buy first, to compare prices.
+    call: fetch_url({"url":"https://www.bestbuy.com/..."})
+    result: {"error":"Could not fetch www.bestbuy.com: The operation was aborted due to timeout. ... try another source."}
+[4] think: Best Buy timed out, so try another store.
+    call: fetch_url({"url":"https://www.walmart.com/search?q=sony+wh-1000xm5"})
+    result: {"url":"...","text":"... $298.00 ..."}
+[5] final answer  -> deal: buy-now, Sony $198 is 33.6% below Walmart's $298; Amazon, Best Buy and B&H prices could not be fetched
+```
+Tool errors (404, 403, timeout, bad arguments) are returned to the model as `{"error": ...}`, and it picks another source instead of failing. Typical cost is about $0.20 and 1 to 2 minutes per scan on Sonnet. Sites that block bots or render with JavaScript return little text.
+
 ## Run
 1. `node bridge.js` (needs the `claude` CLI logged in).
 2. Load this folder at `chrome://extensions` (Developer mode, Load unpacked).
