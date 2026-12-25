@@ -61,3 +61,15 @@ Full LLM conversations (replies, tool calls, tool results) for four examples, wi
 
 ## Eval
 `node eval.js haiku sonnet` runs the baseline tasks.
+
+## Examples and the tools the agent used
+Full conversations are in [logs/](logs/README.md) (model `claude-sonnet-5-5`; page text fixed in `demo.js`, tools fetch live sites).
+
+| Example | Tools used | Outcome |
+|---|---|---|
+| Sony product page ($198, was $399.99) | `check_domain` x1, `calculate` x1, `fetch_url` x6 | Score 68, deal `wait`. `calculate` confirmed the 50.5% discount; Best Buy, B&H and Walmart blocked or timed out, so the price stayed unconfirmed |
+| Blog repeating science myths | `check_domain` x1, `fetch_url` x2 | Score 4, four claims `contradicted`, domain does not resolve |
+| Fake $19.99 "Sony" listing (brand Soundmaxx, wired-only) | `check_domain` x1, `fetch_url` x4, `calculate` x1 | Score 3, deal `buy-elsewhere`, mismatch flagged. The 95% discount was computed against a list price the model recalled, not fetched |
+| Wikipedia article on Python | `check_domain` x1, `fetch_url` x6 | Score 78, four facts `verified`, `deal: null` |
+
+`check_domain` and `fetch_url` were used in every example; `calculate` only where prices were involved. A rerun can choose different tools or score differently.
