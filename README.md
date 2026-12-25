@@ -56,6 +56,9 @@ Tool errors (404, 403, timeout, bad arguments) are returned to the model as `{"e
 2. Load this folder at `chrome://extensions` (Developer mode, Load unpacked).
 3. Open a page and click the Trust Layer icon, then Scan. The panel shows each think / call / result step live, then the verdict.
 
+## Live logs
+`node bridge.js` prints each scan's think / call / result steps to its terminal and saves the full conversation (query, LLM replies, tool calls and results, final answer) to `logs/live/<time>-<host>.md`.
+
 ## Example logs
 Full LLM conversations (replies, tool calls, tool results) for four examples, with the tools used in each, are in [logs/](logs/README.md). Regenerate with `node demo.js sonnet`.
 
