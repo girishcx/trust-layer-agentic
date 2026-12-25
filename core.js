@@ -82,6 +82,7 @@ async function runScan(userQuery, { model, onDelta = () => {}, onRetry, log = ()
     meta.cost += final.total_cost_usd || 0;
     meta.steps++;
     const text = String(final.result || "");
+    log("llm", { iteration: i + 1, text });
     messages.push({ role: "assistant", content: text });
 
     let parsed;
@@ -113,6 +114,7 @@ async function runScan(userQuery, { model, onDelta = () => {}, onRetry, log = ()
       step(`    call: ${parsed.tool_name}(${JSON.stringify(args)})`);
       const result = await runTool(parsed.tool_name, args);
       meta.toolCalls++;
+      log("tool", { iteration: i + 1, name: parsed.tool_name, args, result });
       step(`    result: ${result.length > 300 ? result.slice(0, 300) + "…" : result}`);
       messages.push({ role: "tool", content: result });
       continue;
