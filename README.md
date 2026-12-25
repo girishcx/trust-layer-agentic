@@ -11,7 +11,7 @@ An LLM alone would guess at prices, claims and domains. These tools give it fact
 | `fetch_url` | `url` | Downloads a page so claims and competitor prices are checked at the source |
 | `check_domain` | `url` | https, DNS, punycode, risky TLD, brand-on-wrong-domain red flags |
 
-Every tool returns JSON; failures return `{"error": "..."}` with a message the LLM can act on (unknown tool, bad arguments, unreachable site). The final answer must match `SCAN_SCHEMA`; if not, the errors go back to the LLM and the loop continues (max 8 iterations).
+Every tool returns JSON; failures return `{"error": "..."}` with a message the LLM can act on (unknown tool, bad arguments, unreachable site). The final answer must match `SCAN_SCHEMA`; if not, the errors go back to the LLM and the loop continues (max 12 iterations).
 
 ## Assignment requirements (Chrome Agentic AI Plugin)
 | Requirement | Where |

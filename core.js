@@ -14,7 +14,7 @@ const { spawn } = require("child_process");
 const { SCAN_SCHEMA, validate } = require("./schema");
 const { SCHEMAS, runTool } = require("./tools");
 
-const MAX_ITERATIONS = 8;
+const MAX_ITERATIONS = 12;
 
 const SYSTEM_PROMPT = `You are Trust Layer, an AI agent that checks whether a web page can be trusted and is a good buy. You use tools for anything you cannot know or compute reliably yourself.
 
@@ -72,7 +72,8 @@ async function runScan(userQuery, { model, onDelta = () => {}, onRetry, log = ()
   const step = (s) => onDelta(s + "\n");
 
   for (let i = 0; i < MAX_ITERATIONS; i++) {
-    const prompt = messages.map((m) => ({ user: "User", assistant: "Assistant", tool: "Tool Result" }[m.role] + ": " + m.content)).join("\n\n");
+    let prompt = messages.map((m) => ({ user: "User", assistant: "Assistant", tool: "Tool Result" }[m.role] + ": " + m.content)).join("\n\n");
+    if (i >= MAX_ITERATIONS - 2) prompt += "\n\nUser: You are almost out of steps. Give your final {\"answer\"} now with what you have, and say in the headline what you could not verify.";
     log("prompt", { attempt: i + 1, mode: "agent loop", text: prompt });
     const final = await callLLM(prompt, model);
     const u = final.usage || {};
